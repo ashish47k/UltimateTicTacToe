@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Registration</title>
+</head>
+<body>
+    <h1>Player Registration</h1>
+    <form action="/register" method="post">
+        <div>
+            <label for="player1_id">Player 1 ID:</label>
+            <input type="text" id="player1_id" name="player1_id" required placeholder="Enter Player 1 ID">
+        </div>
+        <div>
+            <label for="player1_password">Player 1 Password:</label>
+            <input type="password" id="player1_password" name="player1_password" required placeholder="Enter Player 1 Password">
+        </div>
+        <div>
+            <label for="player2_id">Player 2 ID:</label>
+            <input type="text" id="player2_id" name="player2_id" required placeholder="Enter Player 2 ID">
+        </div>
+        <div>
+            <label for="player2_password">Player 2 Password:</label>
+            <input type="password" id="player2_password" name="player2_password" required placeholder="Enter Player 2 Password">
+        </div>
+        <input type="submit" value="Register" style="margin-top: 20px;">
+    </form>
+</body>
+</html>

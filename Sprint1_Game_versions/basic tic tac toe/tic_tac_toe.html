@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title -->
+    <title>Tic Tac Toe</title>
+    <!-- Styling -->
+    <style>
+        /* Styling for the game board */
+        .board {
+            border-collapse: collapse;
+        }
+        /* Styling for individual cells */
+        .board td {
+            width: 100px;
+            height: 100px;
+            border: 1px solid black;
+            text-align: center;
+            font-size: 2em;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Game title -->
+    <h1>Tic Tac Toe</h1>
+    <!-- Element to display current player's turn -->
+    <p id="playerTurn"></p>
+    <!-- Game board -->
+    <table class="board">
+        <tr>
+            <td id="0" onclick="makeMove(0)"></td>
+            <td id="1" onclick="makeMove(1)"></td>
+            <td id="2" onclick="makeMove(2)"></td>
+        </tr>
+        <tr>
+            <td id="3" onclick="makeMove(3)"></td>
+            <td id="4" onclick="makeMove(4)"></td>
+            <td id="5" onclick="makeMove(5)"></td>
+        </tr>
+        <tr>
+            <td id="6" onclick="makeMove(6)"></td>
+            <td id="7" onclick="makeMove(7)"></td>
+            <td id="8" onclick="makeMove(8)"></td>
+        </tr>
+    </table>
+    <!-- Element to display game messages (e.g., winner, draw) -->
+    <div id="message"></div>
+
+    <!-- JavaScript code -->
+    <script>
+        // Initialize the current player to 'X'
+        let currentPlayer = 'X';
+
+        const cells = document.querySelectorAll('td');
+        // Get the element to display the current player's turn
+        const playerTurnDisplay = document.getElementById('playerTurn');
+
+        // Function to handle making a move when a cell is clicked
+        function makeMove(index) {
+            // Check if the selected cell is empty
+            if (!cells[index].innerText) {
+                // Set the current player's symbol to the selected cell
+                cells[index].innerText = currentPlayer;
+                // Send the updated game state to the server
+                sendGameState();
+                // Switch to the next player (toggle between 'X' and 'O')
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                // Update the display of current player's turn
+                updatePlayerTurnDisplay();
+            }
+        }
+
+        // Function to send the game state to the server
+        async function sendGameState() {
+            // Extract the current game state as an array of symbols from the cells
+            const gameState = Array.from(cells).map(cell => cell.innerText || ' ');
+            try {
+                // Send a POST request to the server with the updated game state
+                let response = await fetch('/game/state', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({gameState: gameState, currentPlayer: currentPlayer}),
+                });
+                // Check if the request was successful
+                if (!response.ok) {
+                    throw new Error('Failed to send game state');
+                }
+                // Parse the response data from the server
+                let data = await response.json();
+                // If the server returns a success status
+                if (data.status === 'success') {
+                    // Update the display of current player's turn
+                    updatePlayerTurnDisplay();
+                }
+                // If there's a winner or a draw
+                if (data.winner) {
+                    // Display the winner
+                    document.getElementById('message').innerText = `Winner player's id or the game result is: ${data.winner}`;
+                    // Disable further moves by removing onclick event handlers from cells
+                    cells.forEach(cell => cell.onclick = null);
+                } else if (data.message === 'Draw') {
+                    // If there's a message from the server indicating a draw
+                    document.getElementById('message').innerText = "Match draw bro!";
+                    // Disable further moves by removing onclick event handlers from cells
+                    cells.forEach(cell => cell.onclick = null);
+                }
+
+            } catch (error) {
+                // Handle errors if any occur during sending game state
+                console.error('Error sending game state:', error.message);
+            }
+        }
+
+        // Function to update the display of current player's turn
+        function updatePlayerTurnDisplay() {
+            // Update the text content of the playerTurnDisplay element
+            playerTurnDisplay.innerText = `Player's Turn: ${currentPlayer}`;
+        }
+
+        // Initial display of player's turn
+        updatePlayerTurnDisplay();
+    </script>
+</body>
+</html>
